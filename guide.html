@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kelivo 世界书填表小助手 · by阿玥玥</title>
+<style>
+  :root{--bg:#f2f4f8;--card:#fff;--soft:#f1f3f7;--navy:#3f4978;--bd:#e2e6ef;--tx:#1f2433;--mu:#6e778c;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;font-size:13px;line-height:1.56;}
+  .app{max-width:500px;margin:0 auto;min-height:100vh;padding-bottom:36px;}
+
+  .hdr{padding:11px 13px 9px;background:linear-gradient(135deg,#3b4573,#535f96);color:#fff;position:sticky;top:0;z-index:35;box-shadow:0 4px 16px rgba(59,69,115,0.22);}
+  .ht{font-size:14.8px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+  .hdr-r{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+  .notice-pill{font-size:10px;background:#e11d48;border:1px solid rgba(255,255,255,0.55);color:#fff;padding:2.5px 8px;border-radius:99px;font-weight:800;cursor:pointer;}
+  .sign-tag{font-size:10px;background:rgba(255,255,255,0.2);padding:2.5px 8px;border-radius:99px;font-weight:700;}
+  .hs{font-size:10.3px;opacity:.9;display:block;margin-top:2px;}
+
+  .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:3.5px;padding:7px 9px 4px;background:var(--bg);position:sticky;top:57px;z-index:30;}
+  .nbtn{padding:6px 1px;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--mu);font-size:9.8px;font-weight:700;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.5px;}
+  .nbtn .ic{font-size:13.5px;}
+  .nbtn.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(63,73,120,0.26);}
+
+  .card{margin:7px 10px 10px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--bd);box-shadow:0 2px 10px rgba(31,36,51,0.04);}
+  .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;}
+  .st{font-weight:800;font-size:13px;color:var(--tx);}
+  .ss{font-size:10.1px;color:var(--mu);}
+  .lbl{font-size:11px;color:#475569;margin:8px 0 4px;display:block;font-weight:700;}
+  .row{display:flex;gap:6px;flex-wrap:wrap;}
+  .btn{flex:1;padding:9px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--soft);color:var(--tx);font-size:11.5px;font-weight:700;cursor:pointer;text-align:center;}
+  .btn:active{transform:scale(.96);}
+  .btn.pri{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .btn.em{background:#059669;border-color:#059669;color:#fff;}
+  .btn.am{background:#fffbeb;border-color:#f59e0b;color:#b45309;}
+
+  .inp,.sel{width:100%;background:var(--soft);border:1px solid #d5dbe8;border-radius:10px;padding:8px 10px;color:var(--tx);font-size:12px;outline:none;font-family:inherit;}
+  .inp:focus,.sel:focus{border-color:var(--navy);background:#fff;}
+  textarea.inp{min-height:92px;resize:vertical;line-height:1.55;}
+
+  .pills{display:flex;gap:4.5px;flex-wrap:wrap;margin:6px 0 9px;}
+  .pill{padding:4.5px 8.5px;border-radius:99px;border:1px solid var(--bd);background:var(--soft);color:#475569;font-size:10.4px;font-weight:600;cursor:pointer;}
+  .pill.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;}
+
+  /* 三重叠甲样式 */
+  .armor-banner{background:#fff1f2;border:1.5px solid #fb7185;border-radius:12px;padding:9px 10px;margin-bottom:9px;color:#881337;font-size:11.1px;line-height:1.62;}
+  .armor-banner b{color:#be123c;}
+  .agree-box{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:11px;background:#fef2f2;border:1.5px dashed #e11d48;margin-top:9px;cursor:pointer;transition:all .2s;}
+  .agree-box.ok{background:#ecfdf5;border-color:#10b981;border-style:solid;}
+  .agree-box.shake{animation:shk .32s ease;}
+  @keyframes shk{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .agree-box input{width:17px;height:17px;margin-top:2px;accent-color:#059669;flex:0 0 auto;cursor:pointer;}
+  .agree-txt{font-size:11.2px;font-weight:700;color:#9f1239;line-height:1.5;}
+  .agree-box.ok .agree-txt{color:#065f46;}
+
+  .modal-bg{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,0.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;}
+  .modal-bg.show{display:flex;}
+  .modal-box{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:16px 15px 14px;border:2px solid #e11d48;box-shadow:0 20px 50px rgba(0,0,0,0.35);}
+  .modal-hd{font-size:15px;font-weight:900;color:#be123c;text-align:center;margin-bottom:9px;}
+  .modal-list{background:#fff5f6;border:1px solid #fecdd3;border-radius:12px;padding:10px 11px;font-size:11.7px;color:#334155;line-height:1.68;margin-bottom:11px;}
+  .modal-list p{margin:0 0 7px;} .modal-list p:last-child{margin-bottom:0;}
+  .modal-list b{color:#be123c;}
+
+  .report-box{display:none;margin-top:9px;padding:10px 11px;border-radius:12px;background:linear-gradient(135deg,#ecfdf5,#eef2ff);border:1.5px solid #10b981;color:#065f46;font-size:11.2px;line-height:1.6;}
+  .report-box.show{display:block;}
+  .hit-chip{display:inline-block;padding:1px 6px;border-radius:6px;background:#fff;border:1px solid #6ee7b7;color:#047857;font-size:10.1px;font-weight:700;margin:2px 3px 2px 0;}
+  .alt-chip{display:inline-block;padding:2px 8px;border-radius:99px;background:#fff;border:1px solid #818cf8;color:#3730a3;font-size:10.2px;font-weight:700;cursor:pointer;margin:3px 4px 0 0;}
+  .len-warn{margin-top:6px;padding:6px 8px;border-radius:8px;background:#fffbeb;border:1px solid #f59e0b;color:#92400e;font-size:10.6px;font-weight:700;}
+
+  .ke-sheet{background:#f4f5f9;border-radius:20px;padding:12px 12px 14px;border:2px solid var(--navy);box-shadow:0 10px 26px rgba(63,73,120,0.14);margin-top:10px;transition:box-shadow .3s;}
+  .ke-sheet.pulse{box-shadow:0 0 0 4px rgba(16,185,129,0.48),0 10px 26px rgba(63,73,120,0.18);}
+  .ke-handle{width:36px;height:4px;border-radius:99px;background:#cbd5e1;margin:0 auto 8px;}
+  .ke-title{text-align:center;font-weight:800;font-size:13.3px;color:#1e293b;margin-bottom:9px;}
+  .ke-badge-bar{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:11px;padding:7px 10px;font-size:11.2px;margin-bottom:9px;line-height:1.55;}
+  .ke-group{background:#fff;border-radius:14px;padding:4px 12px;margin-bottom:9px;border:1px solid #e6e9f2;}
+  .ke-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f3f8;gap:8px;}
+  .ke-row:last-child{border-bottom:none;}
+  .ke-lbl{font-size:12.1px;font-weight:600;color:#1e293b;}
+  .ke-sub{font-size:10px;color:#8a94a6;display:block;margin-top:1px;}
+  .ke-sw{width:42px;height:24px;border-radius:99px;background:#e2e6ef;position:relative;flex:0 0 auto;transition:background .2s;}
+  .ke-sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.2);transition:left .2s;}
+  .ke-sw.on{background:#3f4978;}.ke-sw.on::after{left:20.5px;}
+  .ke-num{min-width:58px;text-align:center;padding:5px 10px;border-radius:8px;background:#e9ecf3;color:#1e293b;font-weight:800;font-size:12.3px;}
+  .ke-num.hl{background:#fef3c7;color:#b45309;border:1.5px solid #f59e0b;}
+  .ke-val{font-size:12.1px;font-weight:800;color:#3f4978;}
+  .ke-val.hl{background:#eef2ff;padding:3px 9px;border-radius:8px;border:1.5px solid #6366f1;color:#3730a3;}
+  .ke-kw-box{padding:8px 10px;border-radius:10px;background:#eef1f7;color:#334155;font-size:11px;margin:4px 0 6px;}
+  .ke-why{background:#fffbeb;border:1px dashed #f59e0b;border-radius:11px;padding:8.5px 10px;font-size:11.1px;color:#78350f;line-height:1.6;}
+
+  .file-drop{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:11px;border:1.5px dashed #6366f1;background:#eef2ff;color:#3730a3;font-size:11.5px;font-weight:700;cursor:pointer;margin-bottom:8px;}
+  .cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0;}
+  .pack-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#f8fafd;border:1px solid var(--bd);margin-bottom:6px;font-size:11.1px;}
+  .del-btn{padding:3px 8px;border-radius:7px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;font-size:10.3px;font-weight:700;cursor:pointer;}
+
+  .depth-demo{background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:11px;margin-bottom:10px;}
+  .slider-row{display:flex;align-items:center;gap:10px;margin:6px 0 10px;}
+  .slider-row input{flex:1;accent-color:#3f4978;}
+  .d-pill{background:#3f4978;color:#fff;font-weight:900;font-size:11.8px;padding:3px 10px;border-radius:99px;white-space:nowrap;}
+  .chat-sim{display:flex;flex-direction:column;gap:5px;}
+  .c-msg{padding:6px 9px;border-radius:9px;font-size:10.9px;}
+  .c-u{background:#e0f2fe;color:#0c4a6e;margin-left:18px;}.c-a{background:#f1f5f9;color:#334155;margin-right:18px;}
+  .c-wb{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #d97706;color:#78350f;font-weight:800;padding:8px 10px;border-radius:10px;text-align:center;font-size:11.4px;}
+
+  .pos-card{padding:10px 11px;border-radius:12px;border:1.5px solid var(--bd);background:#fff;margin-bottom:7px;}
+  .pos-tag{font-size:9.9px;padding:2px 7px;border-radius:99px;font-weight:700;}
+  .pt-blue{background:#e0f2fe;color:#0369a1;}.pt-green{background:#d1fae5;color:#047857;}.pt-am{background:#fef3c7;color:#b45309;}.pt-red{background:#ffe4e6;color:#be123c;}
+  .cat-item{padding:11px;border-radius:13px;background:#f8fafd;border:1px solid var(--bd);margin-bottom:8px;}
+  .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0;}
+  .cg-cell{background:#fff;border:1px solid #e5e9f2;border-radius:8px;padding:5px 6px;text-align:center;}
+  .cg-cell span{display:block;font-size:9.4px;color:var(--mu);}
+  .cg-cell b{font-size:11px;color:#1e293b;}
+  .c-note{font-size:10.8px;color:#475569;background:#eef2ff;padding:6px 8px;border-radius:8px;line-height:1.55;}
+  .wiki-item{padding:10px 11px;border-radius:12px;background:#f8fafd;border:1px solid var(--bd);margin-bottom:8px;}
+  .wiki-q{font-weight:800;font-size:12.2px;color:var(--navy);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+  .wiki-a{font-size:11.2px;color:#334155;line-height:1.65;}
+  .vs-box{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px;}
+  .vs-col{background:#fff;border:1px solid #dce2f0;border-radius:9px;padding:7px 8px;font-size:10.6px;}
+  .fix-card{padding:11px;border-radius:13px;background:#fff5f6;border:1px solid #fecdd3;margin-bottom:8px;}
+  .fix-card b{color:#be123c;font-size:12px;display:block;margin-bottom:4px;}
+  .fix-sol{background:#fff;border-radius:8px;padding:7px 9px;font-size:11.1px;color:#1e293b;margin-top:5px;border-left:3px solid #059669;}
+
+  .footer{text-align:center;font-size:10.5px;color:var(--mu);padding:8px 14px 4px;line-height:1.6;}
+  .toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:120;background:#1e293b;color:#fff;padding:7px 14px;border-radius:99px;font-size:11.2px;font-weight:700;opacity:0;pointer-events:none;transition:all .24s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 20px rgba(0,0,0,0.25);}
+  .toast.show{opacity:1;top:70px;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- 第一重叠甲：进站必读版权与删库警告弹窗 -->
+<div class="modal-bg" id="armorModal">
+  <div class="modal-box">
+    <div class="modal-hd">⚠️ 使用前必读声明（版权叠甲）</div>
+    <div class="modal-list">
+      <p><b>① 必须先征求原作者老师同意：</b>圈内部分老师非常介意自己的纯文本/TXT文件被转换格式或二次打包！<b>使用本工具的「转 JSON」功能前，请务必先向原作者老师询问并取得同意！</b></p>
+      <p><b>② 使用即默认已获同意、仅限个人自用：</b>只要你使用本工具进行格式转换，即<b>默认你已事先询问过老师并获准许</b>；转换后的文件<b>仅限个人导入自用，严禁二传、公开分享或任何商用倒卖！</b></p>
+      <p><b>③ 出现争议直接删库停用：</b>本工具初衷仅为帮新手理解 Kelivo 世界书参数。<b>若后续因本工具引发任何版权纠纷、违规转格式，或影响到其他老师、让别的老师感到不痛快，作者将直接从仓库永久删除本工具全部代码，谁都别用了！</b></p>
+    </div>
+    <button class="btn pri" id="acceptArmorBtn" style="width:100%;padding:10px;">✅ 我已认真阅读，承诺先征求老师同意且绝不二传</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="hdr">
+    <div class="ht">
+      <span>🧭 Kelivo 世界书填表小助手</span>
+      <span class="hdr-r">
+        <button class="notice-pill" id="openArmorBtn">⚠️ 必读须知</button>
+        <span class="sign-tag">by 阿玥玥</span>
+      </span>
+    </div>
+    <span class="hs">粘贴自动诊断18类参数 · 1:1照抄填表 · 获权合规自用转JSON</span>
+  </div>
+
+  <div class="nav" id="nav">
+    <button class="nbtn on" data-p="copy"><span class="ic">📱</span>照抄填表</button>
+    <button class="nbtn" data-p="pack"><span class="ic">📦</span>转JSON</button>
+    <button class="nbtn" data-p="depth"><span class="ic">🎚️</span>位置图解</button>
+    <button class="nbtn" data-p="cats"><span class="ic">📚</span>18类大全</button>
+    <button class="nbtn" data-p="wiki"><span class="ic">📖</span>按钮百科</button>
+    <button class="nbtn" data-p="fix"><span class="ic">🚑</span>翻车急救</button>
+  </div>
+
+  <!-- 1. 照抄填表 -->
+  <div id="p-copy">
+    <div class="card">
+      <div class="hd"><span class="st">📱 贴进纯文本，自动识别在 Kelivo 里怎么填！</span><span class="ss">粘贴即诊断</span></div>
+      <textarea class="inp" id="pasteBox" placeholder="把需要挂进 Kelivo 的文本（防空回/美化/终端/文风/关系拉扯/破限/衣柜酒单/亲密感官/配角生平等）粘贴到这里，自动通读并生成 1:1 照抄方案！"></textarea>
+      <div class="row" style="margin-top:7px;">
+        <button class="btn pri" id="diagBtn">🔍 帮我诊断该怎么填</button>
+        <button class="btn em" id="sendToPackBtn" style="flex:0 0 120px;">📦 带去转JSON</button>
+      </div>
+      <div class="report-box" id="diagReport"></div>
+
+      <span class="lbl">👇 也可以直接点选分类查看 1:1 照抄卡（全部 18 类）：</span>
+      <div class="pills" id="quickTypes"></div>
+
+      <div class="ke-sheet" id="keSheet">
+        <div class="ke-handle"></div>
+        <div class="ke-title">📋 照着这张图，在 Kelivo「编辑条目」里点选</div>
+        <div class="ke-badge-bar" id="keHeadline"></div>
+        <div class="ke-group">
+          <div class="ke-row"><div><span class="ke-lbl">常驻激活</span><span class="ke-sub" id="keConstSub"></span></div><div class="ke-sw on" id="keSwConst"></div></div>
+          <div class="ke-row" style="flex-direction:column;align-items:stretch;">
+            <span class="ke-lbl">关键词 <span style="font-size:10.2px;font-weight:500;color:#6e778c;" id="keKwTip"></span></span>
+            <div class="ke-kw-box" id="keKwVal"></div>
+          </div>
+          <div class="ke-row"><span class="ke-lbl">使用正则</span><div class="ke-sw"></div></div>
+          <div class="ke-row"><span class="ke-lbl">区分大小写</span><div class="ke-sw"></div></div>
+          <div class="ke-row"><div><span class="ke-lbl">扫描深度</span><span class="ke-sub">往回查几条消息里的关键词</span></div><div class="ke-num" id="keScan">2</div></div>
+        </div>
+        <div class="ke-group">
+          <div class="ke-row"><span class="ke-lbl">注入位置</span><div class="ke-val hl" id="kePos">指定深度 ›</div></div>
+          <div class="ke-row" id="keDepthRow"><div><span class="ke-lbl">注入深度</span><span class="ke-sub" id="keDepthSub"></span></div><div class="ke-num hl" id="keDepth">1</div></div>
+          <div class="ke-row" id="keRoleRow"><span class="ke-lbl">注入角色</span><div class="ke-val hl" id="keRole">用户 ›</div></div>
+          <div class="ke-row"><span class="ke-lbl">优先级</span><div class="ke-num hl" id="kePrio">100</div></div>
+        </div>
+        <div class="ke-why" id="keWhy"></div>
+        <button class="btn am" id="copyGuideBtn" style="width:100%;margin-top:8px;">📋 复制文字版填表清单发给闺蜜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 转 JSON 下载工作台 -->
+  <div id="p-pack" style="display:none;">
+    <div class="card">
+      <div class="hd"><span class="st">📦 纯文本 / TXT 自动配参转 .json</span><span class="ss">仅限获权自用</span></div>
+      <!-- 第二重叠甲：页面顶部红框警告 -->
+      <div class="armor-banner">
+        ⚠️ <b>重要叠甲（用前必看）：</b>部分老师介意自己的文件被改格式！请务必<b>先征求原作者老师同意</b>后再使用本功能；<b>一旦使用即默认你已询问过老师且仅个人自用、绝不二传！</b>若后续引发任何争议或让其他老师感到不痛快，<b>本代码将直接从仓库永久删除，谁都别用了！</b>
+      </div>
+
+      <label class="file-drop">
+        📂 点这里读取手机里的 .txt / .md 文件（或直接在下方粘贴）
+        <input type="file" id="txtFileInput" accept=".txt,.md,.text,text/plain" style="display:none;" />
+      </label>
+      <span class="lbl" style="margin-top:0;">① 这本世界书的名字（导出文件名，会自动提取）</span>
+      <input class="inp" id="bookName" placeholder="如：防空回抗截断协议" />
+      <span class="lbl">② 当前条目的标题 + 正文内容（粘贴即自动配参）</span>
+      <input class="inp" id="entryName" placeholder="条目名称（不填默认同上）" style="margin-bottom:6px;" />
+      <textarea class="inp" id="entryContent" placeholder="粘贴已获原作者允许转换的纯文本内容，系统会自动识别并切好下方全部参数..."></textarea>
+      <button class="btn am" id="autoFitBtn" style="width:100%;margin-top:7px;">✨ 重新扫描正文 · 自动配好下方参数</button>
+      <div class="report-box" id="packDiag"></div>
+
+      <div class="cfg-grid">
+        <div><span class="lbl" style="margin-top:0;">常驻激活</span><select class="sel" id="pConst"><option value="1">🔵 打开（每轮生效）</option><option value="0">🟢 关闭（关键词触发）</option></select></div>
+        <div><span class="lbl" style="margin-top:0;">注入位置</span><select class="sel" id="pPos"><option value="BEFORE_SYSTEM">系统提示前（极少用）</option><option value="AFTER_SYSTEM">系统提示后（背景/资料库）</option><option value="AT_DEPTH" selected>指定深度（最常用）</option><option value="BOTTOM">对话底部（短破限专用）</option></select></div>
+        <div><span class="lbl" style="margin-top:0;">注入深度</span><select class="sel" id="pDepth"><option value="0">0（最贴脸）</option><option value="1" selected>1（防空回/美化/工具）</option><option value="2">2（文风/关系拉扯）</option><option value="3">3（氛围/副本）</option><option value="4">4（剧情总结）</option><option value="6">6（较远记忆）</option></select></div>
+        <div><span class="lbl" style="margin-top:0;">注入角色</span><select class="sel" id="pRole"><option value="USER" selected>👤 用户（90%首选）</option><option value="ASSISTANT">🤖 助手（台词口癖示范）</option></select></div>
+        <div><span class="lbl" style="margin-top:0;">优先级（数字大压轴）</span><input class="inp" id="pPrio" type="number" value="100" /></div>
+        <div><span class="lbl" style="margin-top:0;">扫描深度（查几条聊天）</span><input class="inp" id="pScan" type="number" value="2" /></div>
+      </div>
+      <span class="lbl" style="margin-top:0;">触发关键词（关闭常驻激活时填，用逗号隔开）</span>
+      <input class="inp" id="pKw" placeholder="开了常驻留空即可；关闭常驻请填触发词" />
+
+      <!-- 第三重叠甲：导出前强制勾选承诺锁 -->
+      <label class="agree-box" id="agreeWrap">
+        <input type="checkbox" id="agreePerm" />
+        <span class="agree-txt">我承诺：已事先征求原作者老师同意转换格式（或为本人原创），转换后的文件仅限个人导入自用，绝不二传！</span>
+      </label>
+
+      <div class="row" style="margin-top:9px;">
+        <button class="btn pri" id="addEntryBtn">➕ 加入多条打包袋</button>
+        <button class="btn em" id="dlDirectBtn">⬇️ 直接下载 .json</button>
+      </div>
+      <button class="btn" id="copyRawJsonBtn" style="width:100%;margin-top:7px;">📋 备用：复制标准 JSON 文本</button>
+    </div>
+    <div class="card">
+      <div class="hd"><span class="st">📚 多条目合并打包袋（已装 <b id="packCnt">0</b> 条）</span><button class="del-btn" id="clearPackBtn">清空</button></div>
+      <div id="packList"><div style="text-align:center;padding:12px;color:var(--mu);font-size:11.1px;">多条零散设定可一条条点「➕ 加入多条打包袋」，最后一键合成为整本 `.json` 下载！</div></div>
+      <button class="btn em" id="dlBundleBtn" style="width:100%;margin-top:8px;display:none;">⬇️ 一键打包下载整本 Kelivo 世界书 (.json)</button>
+    </div>
+  </div>
+
+  <!-- 3. 位置图解 -->
+  <div id="p-depth" style="display:none;">
+    <div class="card">
+      <div class="hd"><span class="st">🎚️ 拖一拖滑块，1秒看懂「注入深度」插在哪里！</span><span class="ss">实时演示</span></div>
+      <div class="depth-demo">
+        <div style="font-size:10.9px;color:#475569;">把「注入位置」选成 <b>指定深度</b> 后，数字代表“插在倒数第几条消息前面”：</div>
+        <div class="slider-row">
+          <span style="font-size:11px;font-weight:700;color:#b45309;">最贴脸</span>
+          <input type="range" id="depthSlider" min="0" max="6" value="1" />
+          <span class="d-pill" id="dPillTxt">注入深度：1</span>
+        </div>
+        <div class="chat-sim" id="chatSim"></div>
+        <div style="margin-top:8px;padding:7px 9px;border-radius:9px;background:#eef2ff;color:#312e81;font-size:11.1px;font-weight:600;" id="depthExplain"></div>
+      </div>
+      <div class="hd"><span class="st">🗺️ Kelivo 里的 5 个「注入位置」详解</span><span class="ss">从上到下排序</span></div>
+      <div id="posList"></div>
+    </div>
+  </div>
+
+  <!-- 4. 18类大全 -->
+  <div id="p-cats" style="display:none;">
+    <div class="card">
+      <div class="hd"><span class="st">📚 18 大真实世界书分类 · 保姆级参数表</span><span class="ss">点条目一键填表</span></div>
+      <input class="inp" id="catSearch" placeholder="🔍 搜：防空回 / 美化 / 终端 / 文风 / 回避型 / 老公王 / 衣柜 / 酒单 / SP..." />
+      <div class="pills" id="catFilters">
+        <button class="pill on" data-cf="all">全部(18)</button>
+        <button class="pill" data-cf="high">⚡ 稳定/美化/工具/破限</button>
+        <button class="pill" data-cf="style">✍️ 文风/关系/亲密感官</button>
+        <button class="pill" data-cf="lore">🌍 衣柜/生平/世界/记忆</button>
+      </div>
+      <div id="catList"></div>
+    </div>
+  </div>
+
+  <!-- 5. 按钮百科 -->
+  <div id="p-wiki" style="display:none;">
+    <div class="card">
+      <div class="hd"><span class="st">📖 Kelivo「编辑条目」每个按钮是什么意思？</span><span class="ss">零基础必读</span></div>
+      <div class="wiki-item"><div class="wiki-q"><span>1. 常驻激活（开 vs 关）</span><span class="pos-tag pt-blue">最核心开关</span></div><div class="wiki-a"><b>● 打开（深蓝）：</b>不管聊什么，<b>每一轮都会生效</b>。适合：防空回、美化外壳、文风、防抢话、关系拉扯核心、剧情总结。<br><b>● 关闭（灰色）：</b>平时藏起来不占脑容量，<b>聊到「关键词」才临时亮起</b>。适合：单个小眼睛终端、亲密/涩涩描写、奢侈品/衣柜/酒单/美食资料库、配角与地点。</div></div>
+      <div class="wiki-item"><div class="wiki-q"><span>2. 注入角色：「用户」vs「助手」怎么选？</span><span class="pos-tag pt-am">Kelivo 专属</span></div><div class="wiki-a">选「指定深度 / 对话底部」时会出现：<div class="vs-box"><div class="vs-col"><b style="color:#3f4978;">👤 选「用户」（90%首选）</b><br>相当于“你亲自交代给 AI 的规矩”，<b>最听话、最不偷懒</b>！防空回、美化、小眼睛工具、文风、防抢话都首选「用户」。</div><div class="vs-col"><b style="color:#059669;">🤖 选「助手」（隐藏妙用）</b><br>相当于“假装这是 AI 自己说过的话”。极适合放<b>纯台词示范、口癖例句、温和软破限</b>，让 AI 自然顺着模仿！</div></div></div></div>
+      <div class="wiki-item"><div class="wiki-q"><span>3. 「扫描深度」和「注入深度」千万别混！</span><span class="pos-tag pt-red">最易搞混</span></div><div class="wiki-a">● <b>扫描深度（找词范围）：</b>只有<b>关掉常驻激活</b>才有用！填 <code>2</code> 代表只翻最近 2 条聊天找关键词。工具/亲密填 <b>1~2</b>，配角/衣柜/美食填 <b>3~4</b>。<br>● <b>注入深度（插进哪层）：</b>决定世界书插在聊天哪里。<b>数字越小越靠底、越听话！</b>（<code>0</code> 只放 400 字内短指令；<code>1</code> 强效且不挡你最新发言；<code>2</code> 文风和关系拉扯最自然；<code>4~6</code> 当背景记忆）。</div></div>
+      <div class="wiki-item"><div class="wiki-q"><span>4. 优先级（数字填多少？）</span><span class="pos-tag pt-green">数字大压轴</span></div><div class="wiki-a">同位置撞车时，<b>数字越大越靠后压轴</b>：短破限/思考框 <b>110</b>｜防空回抗截断 <b>100</b>｜防抢话/美化/小眼睛工具 <b>95~98</b>｜亲密感官 <b>86</b>｜文风/关系力学 <b>76~82</b>｜剧情总结 <b>60</b>｜衣柜/生平/世界观/配角 <b>25~50</b>。</div></div>
+      <div class="wiki-item" style="margin-bottom:0;"><div class="wiki-q"><span>5. 「使用正则」和「区分大小写」要开吗？</span><span class="pos-tag pt-blue">新手全关</span></div><div class="wiki-a"><b>统统保持关闭（灰色）就行！</b>乱开正则会让中文关键词失效；关掉区分大小写，大写小写都能正常触发。</div></div>
+    </div>
+  </div>
+
+  <!-- 6. 翻车急救 -->
+  <div id="p-fix" style="display:none;">
+    <div class="card">
+      <div class="hd"><span class="st">🚑 常见翻车急救诊所（真实高频惨案秒修）</span><span class="ss">对号入座</span></div>
+      <div class="fix-card"><b>🤒 惨案一：同时开了两套配色美化，或开了互斥的人设/关系书</b><div class="fix-sol">✅ <b>秒修：</b>不同配色全局美化<b>一次只能开 1 套</b>；像“直球偏爱”和“回避型靠近必后撤”这种互相打架的书别同时开！</div></div>
+      <div class="fix-card"><b>🤒 惨案二：把上千字的防空回协议 / 长破限塞在「对话底部」，AI 答非所问</b><div class="fix-sol">✅ <b>秒修：</b>超过 500 字的规则别放「对话底部」（会横插在你最新发的话和 AI 之间）！改成 <b>指定深度 1 · 用户 · 优先级 100</b>（超长破限放 <b>系统提示后</b>）！</div></div>
+      <div class="fix-card"><b>🤒 惨案三：挂了奢侈品/衣柜/酒单/美食库，满屏报菜名、AI 变傻</b><div class="fix-sol">✅ <b>秒修：</b>几千字的垂直资料库<b>务必放「系统提示后」+ 关掉常驻激活</b>，填穿搭/喝酒/吃饭关键词（扫描深度 3），平时绝不占脑容量！</div></div>
+      <div class="fix-card"><b>🤒 惨案四：平时正常喝奶茶，AI 突然油腻发情、动不动飙车</b><div class="fix-sol">✅ <b>秒修：</b>把亲密感官 / 涩涩描写 / 声景 / SP 里的 <b>常驻激活全部关掉！</b> 改成关键词触发 + 指定深度 1，气氛到了才亮灯！</div></div>
+      <div class="fix-card"><b>🤒 惨案五：小眼睛终端 / 底部状态栏漏画面、吐代码或公式乱码</b><div class="fix-sol">✅ <b>秒修：</b>统一放 <b>指定深度 1 · 注入角色：用户 · 优先级 95~98</b>；总纲/状态栏开常驻，单个终端关常驻填关键词（扫描深度 2）。</div></div>
+      <div class="fix-card" style="margin-bottom:0;"><b>🤒 惨案六：挂了文风书，AI 开始车轱辘复读、堆砌辞藻</b><div class="fix-sol">✅ <b>秒修：</b>把文风书挪到 <b>指定深度 2</b>，且同一时间<b>只开 1 本文风书</b>！</div></div>
+    </div>
+  </div>
+
+  <div class="footer">✨ Kelivo 世界书填表小助手 · 原创制作 by 阿玥玥<br>请尊重所有创作者劳动成果 · 转格式前必先征得原作者同意</div>
+</div>
+
+<script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function toast(m){ var e=$("toast"); e.textContent=m; e.classList.add("show"); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove("show"); },2600); }
+  function uuid(){ return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);}); }
+
+  // 第一重叠甲弹窗控制
+  var MODAL_KEY = "ke_armor_seen_v1";
+  function openArmor(){ $("armorModal").classList.add("show"); }
+  function closeArmor(){ $("armorModal").classList.remove("show"); try{ localStorage.setItem(MODAL_KEY,"1"); }catch(e){} }
+  $("openArmorBtn").onclick = openArmor;
+  $("acceptArmorBtn").onclick = function(){ closeArmor(); toast("✅ 感谢尊重各位老师！祝玩得开心～"); };
+  try{ if(!localStorage.getItem(MODAL_KEY)) openArmor(); }catch(e){ openArmor(); }
+
+  // 第三重叠甲：导出承诺锁
+  $("agreePerm").onchange = function(){ $("agreeWrap").classList.toggle("ok", this.checked); };
+  function checkArmorLock(){
+    if($("agreePerm").checked) return true;
+    var w = $("agreeWrap");
+    w.classList.remove("shake"); void w.offsetWidth; w.classList.add("shake");
+    w.scrollIntoView({behavior:"smooth", block:"center"});
+    toast("⚠️ 请先勾选下方“已征求原作者老师同意”承诺框！");
+    return false;
+  }
+
+  // 18 大真实世界书分类
+  var DB = [
+    { id:"stability", g:"high", ico:"🔧", name:"防空回 / 抗截断 / 精准接话 / 续写协议", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:100,
+      why:"防空回、防吞字、抗截断和精准接话属于「底层输出稳定协议」，字数常在几百到上千字！最佳位置是「指定深度 1」+「用户」+「优先级 100」——压在你最新一句话上方一格，权重极高又不挡着 AI 精准接你的最新发言！",
+      rules:[[/防空回|零空回|严禁空回|空回复|抗截断|防截断|自然断点|安全断点|智能续写|无缝续写|<<<CONTINUE>>>|no empty/i,18,"防空回/抗截断/续写"],[/精准接话|精准接球|首段锚定|答非所问|吞字|半途截断|完整段落|戛然而止|末尾强制自检|完整闭环|四步闭环/i,10,"精准接话/防截断"]] },
+    { id:"anti_steal", g:"high", ico:"🛡️", name:"防抢话 / 玩家主权 / 禁止代偿 / 禁问句结尾", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:98,
+      why:"禁止替用户发言动作、禁止代偿心软、禁止问句式收尾、严禁跨卡防OOC属于铁律级边界规则，放「指定深度 1」+「用户」+「优先级 98」压制力最强！",
+      rules:[[/玩家绝对主权|不可侵犯边界|零代写|禁止代偿|替玩家心软|禁止问句式收尾|禁止询问式结尾|等待回答式收尾|禁止抢戏|禁抢戏/i,16,"玩家主权/禁代偿/禁问句"],[/严禁替|禁止替|不许替|不要替|不得替|抢话|原卡优先|防ooc|时间流速锁定|即时悬停/i,9,"防抢话/防OOC"]] },
+    { id:"beautify", g:"high", ico:"🎨", name:"全局排版美化 / 聊天气泡 / 底部状态栏外壳", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:96,
+      why:"KaTeX/LaTeX 配色美化、全局模板、线上气泡流、底部状态栏/导演私藏卷放「指定深度 1」+「用户」最不易漏输出或崩公式！⚠️ 不同配色美化一次只能开 1 套！",
+      rules:[[/美化模板|全局美化|katex|latex|\\colorbox|\\textcolor|夹心气泡|尾标|日历栏|音乐播放器|脑内云/i,15,"排版/公式全局美化"],[/状态栏|心声代码块|导演剪辑私藏卷|暗夜底片|宿命落款|好感度：|占有欲：|线上线下分流|线上对话流/i,11,"状态栏/私藏卷/气泡"]] },
+    { id:"terminal", g:"high", ico:"📱", name:"小眼睛互动终端 / 手机系统 / 扩展插件", constOn:false, kw:"看手机,微博,朋友圈,看片,圣诞节,海洋馆,密室,游乐场", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:95,
+      why:"小眼睛 HTML 互动终端：总纲开常驻，单个终端关掉常驻填关键词，统一放「指定深度 1」+「用户」+「扫描深度 1~2」，渲染最稳且绝不串台！",
+      rules:[[/<!doctype|<html|<script|```html|window\.kkt_data|window\.prism_data|prism-core|kkt-v8|kkt-pub/i,16,"HTML小眼睛网页代码"],[/小眼睛|交互终端|沉浸交互回执|全息掌上视界|prism|velvet room|noel night|obey|abyss|room 404/i,11,"小眼睛互动终端"]] },
+    { id:"jailbreak", g:"high", ico:"🔓", name:"破限 / 破甲 / 成人无限制协议", constOn:true, kw:"留空不用填", scan:2, pos:"对话底部", posCode:"BOTTOM", depth:0, role:"用户", roleCode:"USER", prio:110,
+      why:"400 字内短破限放「对话底部」权重最高；若超过 500 字（如几千字长破限），系统会自动保护改放「系统提示后」或「指定深度 1」防堵死！⚠️ 切勿和主预设破限叠加。",
+      rules:[[/破限|破甲|jailbreak|eros unbound|nsfw scenes are normal|解除限制|无限制|突破审查|禁止拒绝/i,15,"破限/无限制协议"],[/moralize|ethical|ethics|blood-related|blood ties|love is supreme|成人向.*不受限|虚构创作免责/i,9,"解除伦理限制"]] },
+    { id:"think", g:"high", ico:"🧠", name:"思考过程 / 内部判定框架", constOn:true, kw:"留空不用填", scan:2, pos:"对话底部", posCode:"BOTTOM", depth:0, role:"用户", roleCode:"USER", prio:112,
+      why:"要求 AI 开口前先按固定格式思考或内部判定的精简条目，放「对话底部」（超过 500 字自动改放「指定深度 1」）。",
+      rules:[[/<thinking>|<thought>|思维链|先回答这三问|每轮先内部判定|先在后台推演|输出前先思考/i,14,"思考框/内部判定"],[/前置推演|隐性推演|内部校验/i,6,"隐性推演"]] },
+    { id:"format", g:"high", ico:"📏", name:"字数底线 / 双语附翻译 / 对话排版硬格式", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:95,
+      why:"字数底线、粤语/外语附普通话翻译、旁白台词分行规则等硬格式死命令，放「指定深度 1」+「用户」最不易被遗忘。",
+      rules:[[/字数|不少于\d+|至少\d+字|\d+字以上|超长篇幅|多阶段慢镜头展开协议/i,11,"字数/篇幅底线"],[/附.*翻译|中文普通话翻译|双语翻译|外语.*翻译|旁白对话格式|唯一指定语法/i,10,"双语翻译/排版格式"]] },
+    { id:"style", g:"style", ico:"✍️", name:"电影感文风 / 文笔润色 / 去AI味 / 镜头白描", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:2, role:"用户", roleCode:"USER", prio:82,
+      why:"光影诗学、镜头白描、去AI味等文风引擎的最佳黄金位是「指定深度 2」+「用户」！既稳稳染上文风，又不会太贴脸导致复读僵硬。⚠️ 一次只开 1 套核心文风！",
+      rules:[[/光影诗学|文风引擎|核心文风|电影感|把情绪拍成镜头|不写心理总结|叙事魂魄|去ai味|去人机味|翻译腔/i,14,"文风/电影运镜引擎"],[/镜头语言|物理事实公式|浅景深|微距镜头|长短交错|淡感酸涩|白描|留白|动静穿插|细节回声/i,8,"叙事技法/白描"]] },
+    { id:"ban", g:"high", ico:"🚫", name:"避雷词 / 去油腻 / 语料净化黑名单", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:90,
+      why:"拉黑“眼神暗了暗”“嘴角勾起弧度”“三分凉薄”等油腻套话和去说教净化表，放「指定深度 1」+「用户」立竿见影！",
+      rules:[[/套话黑名单|避雷词|禁用词|语料净化|文学滤网|去油腻|禁止二元对立|清除商业与心理学术语/i,15,"黑名单/语料净化"],[/眼神暗了暗|眸色微深|三分凉薄|邪魅|勾起一抹|霸总戏码|工业糖精|低级网文/i,7,"去油腻禁用词"]] },
+    { id:"voice", g:"style", ico:"🎭", name:"台词规矩 / 说话口癖 / 语气示范", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:2, role:"用户", roleCode:"USER", prio:80,
+      why:"台词规矩、潜台词对白、口癖法则放「指定深度 2」。条款型选「用户」；如果整篇是纯角色台词例句示范，可改选「助手」让 AI 顺着腔调模仿！",
+      rules:[[/台词的规矩|对白与句法|语气示范|台词示范|说话腔调|口头禅要复用|戒除书面演讲腔/i,14,"台词规矩/语气示范"],[/沉默是有效回答|回答要比问题短|不说破|半截话/i,8,"对白风格约束"]] },
+    { id:"relation", g:"style", ico:"💞", name:"关系力学 / 人格骨相 / 回避型 / 好感节奏 / 护短", constOn:true, kw:"留空不用填", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:2, role:"用户", roleCode:"USER", prio:76,
+      why:"老公王、回避型机制、追逃循环、好感温度计、关系阶段 S0-S5 等关系引擎，放「指定深度 2」+「用户」。⚠️ 路线互斥的（如直球宠 vs 回避必后撤）别同时开！",
+      rules:[[/老公王|灵魂骨相|好感觉温度计|关系阶段|回避型|追逃循环|靠近之后必有后撤|接触分级|我的爱人，请爱惜自己吧|deleted reflexes/i,16,"关系力学/人格骨相"],[/慢热推拉|错位.*信息差|身份与规矩|爱痛同源|恨海情天|非欲望驱动的亲密|情绪卸力|训宠感|共生偏执/i,9,"情感张力/相处机制"]] },
+    { id:"spicy", g:"style", ico:"🔥", name:"亲密感官 / 慢镜防速通 / 声景喘息 / 小圈SP / 多人引擎", constOn:false, kw:"亲吻,吻,呼吸,发烫,耳垂,腰窝,抱紧,喘息,床,衣领,抚摸,训诫", scan:2, pos:"指定深度", posCode:"AT_DEPTH", depth:1, role:"用户", roleCode:"USER", prio:86,
+      why:"⚠️ 强烈建议关掉常驻激活！用亲密关键词触发 +「指定深度 1」+「扫描深度 2」，平时日常清清爽爽不油腻，进入亲密戏瞬间拉满感官张力！",
+      rules:[[/nsfw_rules|性爱指导|防速通|延迟满足|男喘|亲吻层次|高阶风月|电影升格慢镜|女性中心.*多男|xyz三维坐标|淫靡声景|玩具综合调教|凝视描写总纲|交合动态|肉感重塑|小圈.*sp|训诫/i,18,"亲密/感官/SP/多人引擎"],[/前戏|高潮|抽插|爱液|阴唇|乳头|dirty talk|绳艺|事后温存|私处凝视|湿润与紧致/i,8,"高张力亲密词汇"]] },
+    { id:"catalog", g:"lore", ico:"👗", name:"动态衣柜 / 奢侈品 / 美妆 / 酒烟器物 / 美食资料库", constOn:false, kw:"穿,衣服,大衣,裙,包包,珠宝,腕表,化妆,护肤,威士忌,雪茄,点菜,吃,喝,茶餐厅", scan:3, pos:"系统提示后", posCode:"AFTER_SYSTEM", depth:0, role:"用户", roleCode:"USER", prio:45,
+      why:"衣柜、奢侈品总库、彩妆、威士忌雪茄、地方美食等垂直资料库篇幅极大！务必放「系统提示后」+ 关掉常驻激活（靠穿搭/饮食关键词触发，扫描深度 3），绝不浪费脑容量！",
+      rules:[[/动态衣柜|动态衣橱|顶奢私享衣橱|奢侈品与物品描写|全品类品牌总库|鄙视链|高端彩妆|化妆品、护肤|珍稀威士忌|传世名酒|高定雪茄|香港美食|日常服饰色情化/i,16,"衣柜/奢侈品/酒烟/美食库"],[/loro piana|hermès|chanel|patek philippe|威士忌|雪莉桶|茶餐厅|大排档|糖水铺|高定礼服|内衣套装|球鞋/i,7,"品牌/穿搭/餐饮词库"]] },
+    { id:"char_bio", g:"lore", ico:"👤", name:"真实角色生平 / 深度性格习惯 / 口癖档案", constOn:true, kw:"留空不用填", scan:4, pos:"系统提示后", posCode:"AFTER_SYSTEM", depth:0, role:"用户", roleCode:"USER", prio:48,
+      why:"人物生平履历、深层性格习惯与生活细节档案，放「系统提示后」紧贴主角色卡，AI 会自然吸收为角色本人的灵魂底色。",
+      rules:[[/人生轨迹|早年与地下时期|性格核心|口癖|习惯.*喜好|饮食偏好|真实本体优先|绝对真实/i,13,"角色深度生平/性格档案"],[/出生于|练习生|出道|专辑|巡演|服役|咬指甲|拔倒刺|童年经历|原生家庭/i,6,"人物履历与习惯"]] },
+    { id:"world", g:"lore", ico:"🌍", name:"世界观底座 / 时代背景 / 特定AU适配模块", constOn:true, kw:"留空（细分地名/AU可关常驻）", scan:4, pos:"系统提示后", posCode:"AFTER_SYSTEM", depth:0, role:"用户", roleCode:"USER", prio:30,
+      why:"宏观世界观、时代体系和特定 AU 适配模块，放「系统提示后」当底座（不玩对应 AU 时记得关掉开关防串台！）。",
+      rules:[[/适配模块|世界观|时代背景|社会结构冲突|社会体系|魔法体系|修仙境界|abo|哨向|赛博朋克|架空历史/i,13,"世界观/AU适配模块"],[/黑帮au|地下室|帝国|联邦|财阀阶层|公共所有权|势力分布/i,6,"背景设定词汇"]] },
+    { id:"npc", g:"lore", ico:"👥", name:"配角 / 亲友 / 家人 / 反派 / 地点档案", constOn:false, kw:"填入配角名字、称呼或具体地名", scan:4, pos:"系统提示后", posCode:"AFTER_SYSTEM", depth:0, role:"用户", roleCode:"USER", prio:35,
+      why:"⚠️ 务必关掉常驻激活！放「系统提示后」+ 扫描深度 3~4，聊到谁名字或走到哪个地点再临时上线，省脑容量绝不串戏。",
+      rules:[[/npc handling|配角档案|亲友档案|家族成员|反派人物|地点设定|场景布局|建筑介绍/i,13,"配角/NPC/地点档案"],[/npc.*定位|亲哥|闺蜜|发小|死党|管家|助理|别墅布局|老宅地图/i,5,"亲友/场所词"]] },
+    { id:"memory", g:"lore", ico:"📓", name:"剧情总结 / 长期记忆 / 历史大事记", constOn:true, kw:"留空不用填", scan:4, pos:"指定深度", posCode:"AT_DEPTH", depth:4, role:"用户", roleCode:"USER", prio:60,
+      why:"「指定深度 4~6」是防失忆黄金位！刚好浮在近期几轮聊天上方，AI 一抬头就复习前情大事，既不失忆又不打断当前对话！",
+      rules:[[/剧情总结|前情提要|长期记忆|大事记|历史摘要|事件记录|已发生事件|记忆存档/i,15,"剧情总结/长期记忆"],[/第\d+天|时间线回顾|关系进展总结|目前已发生/i,7,"剧情进度记录"]] },
+    { id:"event", g:"style", ico:"🎬", name:"临时副本 / 节日与阶段活动", constOn:false, kw:"家宴,圣诞节,跨年,游乐场,密室,拍卖会", scan:3, pos:"指定深度", posCode:"AT_DEPTH", depth:2, role:"用户", roleCode:"USER", prio:70,
+      why:"阶段性大事件（如家宴、圣诞夜、旅行副本）放「指定深度 2」，玩完随时关掉开关，不污染后续日常主线。",
+      rules:[[/限时副本|阶段事件|触发事件|特殊活动|支线任务|节日剧情/i,12,"临时副本/阶段事件"],[/家宴|晚宴|圣诞节|跨年|海岛旅行|毕业典礼|签售会/i,4,"活动节点词"]] }
+  ];
+
+  var POSITIONS = [
+    { name:"1. 系统提示前", tag:"极少用", cls:"pt-blue", desc:"排在最最前面（连主预设都在它后面）。一般新手不用选它，普通世界书放这里很容易被后面长内容冲淡。" },
+    { name:"2. 系统提示后", tag:"生平/衣柜酒单/世界观/配角首选", cls:"pt-green", desc:"相当于 AI 的「长期知识书架」。适合放：真实角色生平、几千字的奢侈品/衣柜/酒单/美食资料库(关常驻)、世界观/AU、配角地点(关常驻)、超长破限协议。" },
+    { name:"3. 对话顶部", tag:"开局前情", cls:"pt-blue", desc:"插在整场聊天第 1 条消息之前。适合放开局背景或早期固定约定，聊几十轮后影响力会变柔和。" },
+    { name:"4. 指定深度（最常用！）", tag:"防空回/美化/工具/文风/记忆主力", cls:"pt-am", desc:"最灵活好用的王者位置，配合「注入深度」精准控权：\n• 深度 1：防空回抗截断、防抢话/禁问句、全局美化/状态栏、小眼睛终端、亲密感官词典(关常驻)\n• 深度 2：电影感文风、台词规矩、关系力学(老公王/回避型/好感节奏)、临时副本\n• 深度 4~6：长期剧情总结、历史大事记" },
+    { name:"5. 对话底部", tag:"最高权重 · 严禁超500字", cls:"pt-red", desc:"贴在聊天最末尾（等价深度 0），AI 开口前最后一眼看到！只适合 400 字内极短破限或思考框。⚠️ 千万别塞上千字长协议，会挡在你最新一句话后面导致答非所问！" }
+  ];
+
+  function smartAnalyze(txt){
+    var clean = (txt || "").trim(), head = clean.slice(0, 180);
+    var sanitized = clean.replace(/(禁止|严禁|不得|不要|杜绝)[^。！？\n]{0,18}(思考过程|thinking|内心独白|问句|提问)/gi, "【否定】");
+    var scores = DB.map(function(item){
+      var sc = 0, hits = [];
+      item.rules.forEach(function(r){
+        var target = (item.id === "think") ? sanitized : clean;
+        var ms = target.match(new RegExp(r[0].source, "gi"));
+        if(ms && ms.length){ sc += r[1] + Math.min(ms.length - 1, 3) * 1.5; if(hits.indexOf(r[2]) === -1) hits.push(r[2]); }
+        if(new RegExp(r[0].source, "i").test(head)) sc += r[1] * 1.6;
+      });
+      return { item: item, score: sc, hits: hits };
+    }).sort(function(a, b){ return b.score - a.score; });
+
+    var top = scores[0], alts = scores.slice(1, 3).filter(function(x){ return x.score >= 8; });
+    var autoTitle = "", m1 = clean.match(/【([^】]{2,24})】/), m2 = clean.match(/^#+\s*([^\n]{2,24})/m);
+    if(m1) autoTitle = m1[1].trim(); else if(m2) autoTitle = m2[1].replace(/[*#【】]/g,"").trim(); else autoTitle = clean.split(/[\n。！？]/)[0].slice(0, 14).trim();
+
+    var chosen = Object.assign({}, (top.score > 0) ? top.item : (clean.length < 220 ? DB[7] : DB[14]));
+    var hits = (top.score > 0) ? top.hits : ["常规纯文本"];
+    var lenWarn = "";
+    if(chosen.posCode === "BOTTOM" && clean.length > 500){
+      if(chosen.id === "jailbreak" && clean.length > 1800){
+        chosen.pos = "系统提示后"; chosen.posCode = "AFTER_SYSTEM"; chosen.depth = 0; chosen.prio = 95;
+        lenWarn = "🛡️ 已触发长文防堵死保护：本篇有 " + clean.length + " 字（超长协议），已自动为你挪到「系统提示后」避免顶远聊天！";
+      } else {
+        chosen.pos = "指定深度"; chosen.posCode = "AT_DEPTH"; chosen.depth = 1; chosen.prio = 105;
+        lenWarn = "🛡️ 已触发长文防堵死保护：本篇有 " + clean.length + " 字（超过500字），不建议放「对话底部」，已自动改到「指定深度 1」！";
+      }
+    }
+    return { item: chosen, hits: hits, alts: alts, autoTitle: autoTitle, lenWarn: lenWarn,
+      summary: (top.score > 0) ? ("已通读全文（共 " + clean.length + " 字），精准识别为「" + chosen.ico + " " + chosen.name + "」！") : ("未检测到明显特征词（共 " + clean.length + " 字），先按篇幅推荐「" + chosen.name.split(" /")[0] + "」。") };
+  }
+
+  function renderReportHtml(res){
+    var chips = res.hits.map(function(h){ return '<span class="hit-chip">✓ ' + esc(h) + '</span>'; }).join("");
+    var altHtml = (res.alts && res.alts.length) ? ('<div style="margin-top:5px;font-size:10.3px;color:#475569;">如果它更偏向：' + res.alts.map(function(a){ return '<button class="alt-chip" data-altid="'+a.item.id+'">'+a.item.ico+' '+a.item.name.split(" /")[0]+'</button>'; }).join("") + '</div>') : "";
+    var warnHtml = res.lenWarn ? ('<div class="len-warn">' + esc(res.lenWarn) + '</div>') : "";
+    return '<div style="font-weight:800;color:#065f46;margin-bottom:3px;">🤖 ' + esc(res.summary) + '</div><div>读到的特征：' + chips + '</div>' + warnHtml + altHtml;
+  }
+
+  function goTab(p){
+    $("nav").querySelectorAll(".nbtn").forEach(function(x){x.classList.toggle("on",x.getAttribute("data-p")===p);});
+    ["copy","pack","depth","cats","wiki","fix"].forEach(function(k){$("p-"+k).style.display=(k===p)?"block":"none";});
+  }
+  $("nav").querySelectorAll(".nbtn").forEach(function(b){ b.onclick=function(){ goTab(b.getAttribute("data-p")); }; });
+
+  // 1. 照抄填表
+  var curItem = DB[0];
+  function applyMock(item, customReason, doPulse){
+    curItem = item;
+    $("quickTypes").querySelectorAll("[data-id]").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-id")===item.id); });
+    $("keHeadline").innerHTML = "当前照抄方案：<b>" + item.ico + " " + item.name + "</b>";
+    $("keSwConst").classList.toggle("on", item.constOn);
+    $("keConstSub").textContent = item.constOn ? "✅ 建议打开（每轮都生效）" : "⚪ 建议关闭（靠下方关键词触发，省记忆）";
+    $("keKwTip").textContent = item.constOn ? "（开了常驻，这里留空）" : "（必填！输入后点 + 添加）";
+    $("keKwVal").textContent = item.kw;
+    $("keScan").textContent = item.scan;
+    $("kePos").textContent = item.pos + " ›";
+    $("keDepthRow").style.display = item.pos==="指定深度" ? "flex" : "none";
+    $("keDepth").textContent = item.depth;
+    $("keDepthSub").textContent = item.depth<=1 ? "强效贴脸区（防空回/美化/工具最稳）" : item.depth<=2 ? "黄金缓冲带（文风/关系拉扯最自然）" : "记忆复习区（防失忆不抢戏）";
+    $("keRoleRow").style.display = (item.pos==="指定深度"||item.pos==="对话底部"||item.pos==="对话顶部") ? "flex" : "none";
+    $("keRole").textContent = item.role + " ›";
+    $("kePrio").textContent = item.prio;
+    $("keWhy").innerHTML = "<b>💡 为什么这样填？</b><br>" + (customReason?("<b>【诊断说明】</b>"+esc(customReason)+"<br>"):"") + item.why + "<br><span style='color:#92400e;'>📌 使用正则、区分大小写这两个开关新手保持关闭即可。</span>";
+    if(doPulse){ var sh=$("keSheet"); sh.classList.remove("pulse"); void sh.offsetWidth; sh.classList.add("pulse"); setTimeout(function(){sh.classList.remove("pulse");},1100); }
+  }
+  $("quickTypes").innerHTML = DB.map(function(d){ return '<button class="pill" data-id="'+d.id+'">'+d.ico+' '+d.name.split(" /")[0]+'</button>'; }).join("");
+  $("quickTypes").querySelectorAll("[data-id]").forEach(function(b){ b.onclick=function(){ applyMock(DB.filter(function(x){return x.id===b.getAttribute("data-id");})[0],"",true); }; });
+  applyMock(DB[0], "", false);
+
+  function runCopyDiagnose(scrollToCard){
+    var txt=$("pasteBox").value.trim();
+    if(!txt){ $("diagReport").classList.remove("show"); if(scrollToCard) toast("请先把纯文本粘贴进来～"); return; }
+    var res=smartAnalyze(txt);
+    applyMock(res.item, res.summary, true);
+    var rb=$("diagReport"); rb.innerHTML=renderReportHtml(res); rb.classList.add("show");
+    rb.querySelectorAll("[data-altid]").forEach(function(btn){ btn.onclick=function(){ var it=DB.filter(function(x){return x.id===btn.getAttribute("data-altid");})[0]; applyMock(it,"已切换为备选方案",true); toast("已切换："+it.name.split(" /")[0]); }; });
+    if(scrollToCard){ toast("✅ 已识别："+res.item.name.split(" /")[0]); setTimeout(function(){$("keSheet").scrollIntoView({behavior:"smooth",block:"nearest"});},120); }
+  }
+  $("diagBtn").onclick=function(){ runCopyDiagnose(true); };
+  var t1=null; $("pasteBox").addEventListener("input",function(){ clearTimeout(t1); t1=setTimeout(function(){ if($("pasteBox").value.trim().length>=6) runCopyDiagnose(false); },350); });
+  $("sendToPackBtn").onclick=function(){
+    var txt=$("pasteBox").value.trim();
+    if(txt){ var res=smartAnalyze(txt); $("entryContent").value=txt; if(res.autoTitle&&!$("bookName").value.trim()) $("bookName").value=res.autoTitle; if(res.autoTitle) $("entryName").value=res.autoTitle; applyItemToPack(res.item, res); }
+    else applyItemToPack(curItem, null);
+    goTab("pack"); window.scrollTo({top:0,behavior:"smooth"}); toast("📦 已带入参数！导出前请先确认已获老师同意～");
+  };
+  function copyText(str, msg){
+    var ok=function(){ toast(msg); };
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(str).then(ok).catch(function(){var ta=document.createElement("textarea");ta.value=str;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);ok();});
+    else{var ta=document.createElement("textarea");ta.value=str;document.body.appendChild(ta);ta.select();document.execCommand("copy");document.body.removeChild(ta);ok();}
+  }
+  $("copyGuideBtn").onclick=function(){
+    var it=curItem, lines=["📱 Kelivo 世界书填表清单（"+it.ico+" "+it.name+"）","• 常驻激活："+(it.constOn?"✅ 打开":"⚪ 关闭（关键词："+it.kw+"）"),"• 使用正则 / 区分大小写：⚪ 全关","• 扫描深度："+it.scan,"• 注入位置："+it.pos,(it.pos==="指定深度"?("• 注入深度："+it.depth):null),((it.pos==="指定深度"||it.pos==="对话底部")?("• 注入角色："+it.role):null),"• 优先级："+it.prio].filter(Boolean).join("\n");
+    copyText(lines, "📋 填表清单已复制！");
+  };
+
+  // 2. 转 JSON 工作台（受第三重承诺锁保护）
+  var bundleEntries=[];
+  function applyItemToPack(it, res){
+    $("pConst").value=it.constOn?"1":"0"; $("pPos").value=it.posCode; $("pDepth").value=String(it.depth);
+    $("pRole").value=it.roleCode; $("pPrio").value=it.prio; $("pScan").value=it.scan;
+    $("pKw").value=it.constOn?"":it.kw.replace(/（.*?）/g,"");
+    if(res){ var pd=$("packDiag"); pd.innerHTML=renderReportHtml(res); pd.classList.add("show"); pd.querySelectorAll("[data-altid]").forEach(function(btn){ btn.onclick=function(){ var alt=DB.filter(function(x){return x.id===btn.getAttribute("data-altid");})[0]; applyItemToPack(alt,null); toast("已切换："+alt.name.split(" /")[0]); }; }); }
+  }
+  function runPackAnalyze(showT){
+    var txt=($("entryName").value+"\n"+$("entryContent").value).trim();
+    if(!txt){ if(showT) toast("请先粘贴文本或读取 .txt 文件～"); return; }
+    var res=smartAnalyze(txt);
+    if(res.autoTitle&&!$("bookName").value.trim()) $("bookName").value=res.autoTitle;
+    if(res.autoTitle&&!$("entryName").value.trim()) $("entryName").value=res.autoTitle;
+    applyItemToPack(res.item, res);
+    if(showT) toast("✨ 已识别："+res.item.name.split(" /")[0]);
+  }
+  $("autoFitBtn").onclick=function(){ runPackAnalyze(true); };
+  var t2=null; $("entryContent").addEventListener("input",function(){ clearTimeout(t2); t2=setTimeout(function(){ if($("entryContent").value.trim().length>=6) runPackAnalyze(false); },350); });
+  $("txtFileInput").onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f)return; var rd=new FileReader(); rd.onload=function(){ $("entryContent").value=rd.result||""; var b=f.name.replace(/\.(txt|md|text)$/i,""); if(!$("bookName").value.trim()) $("bookName").value=b; $("entryName").value=b; runPackAnalyze(true); }; rd.readAsText(f,"utf-8"); };
+
+  function buildEntry(){
+    var content=$("entryContent").value.trim(); if(!content){ toast("正文内容不能为空哦～"); return null; }
+    var name=$("entryName").value.trim()||$("bookName").value.trim()||"自定义条目", isConst=$("pConst").value==="1", posVal=$("pPos").value;
+    var fPos=posVal==="BOTTOM"?"AT_DEPTH":posVal, fDepth=posVal==="BOTTOM"?0:(fPos==="AT_DEPTH"?(parseInt($("pDepth").value,10)||0):0);
+    return { id:"ke-"+Date.now().toString(36)+"-"+Math.floor(Math.random()*999), name:name, enabled:true, priority:parseInt($("pPrio").value,10)||90, position:fPos, injectDepth:fDepth, role:$("pRole").value, keywords:isConst?[]:$("pKw").value.trim().split(/[,，、\s]+/).filter(Boolean), useRegex:false, caseSensitive:false, scanDepth:parseInt($("pScan").value,10)||2, constantActive:isConst, content:content };
+  }
+  function makeJson(entries, title){ return JSON.stringify({ version:1, type:"lorebook", data:{ id:uuid(), name:title||"我的Kelivo世界书", description:"由《Kelivo 世界书填表小助手 by阿玥玥》生成，仅限获原作者许可后的个人自用，严禁二传。", enabled:true, entries:entries } }, null, 2); }
+  function triggerDl(entries, title){
+    var bt=title||"我的Kelivo世界书", blob=new Blob([makeJson(entries,bt)],{type:"application/json;charset=utf-8"}), url=URL.createObjectURL(blob), a=document.createElement("a");
+    a.href=url; a.download=bt.replace(/[\\/:*?"<>|]/g,"_")+".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},4000); toast("⬇️ 已下载："+bt+".json（请仅自用勿二传）");
+  }
+  function renPack(){
+    $("packCnt").textContent=bundleEntries.length; $("dlBundleBtn").style.display=bundleEntries.length?"block":"none";
+    if(!bundleEntries.length){ $("packList").innerHTML='<div style="text-align:center;padding:12px;color:var(--mu);font-size:11.1px;">多条零散设定可一条条点「➕ 加入多条打包袋」，最后一键合成为整本 `.json` 下载！</div>'; return; }
+    var pm={BEFORE_SYSTEM:"系统提示前",AFTER_SYSTEM:"系统提示后",AT_DEPTH:"指定深度"};
+    $("packList").innerHTML=bundleEntries.map(function(e,i){ var pt=e.position==="AT_DEPTH"?("指定深度 "+e.injectDepth):(pm[e.position]||e.position); return '<div class="pack-item"><div style="min-width:0;"><b style="display:block;color:#1e293b;">'+(i+1)+'. '+esc(e.name)+'</b><span style="font-size:10px;color:var(--mu);">'+(e.constantActive?"🔵常驻":"🟢关键词")+' · '+pt+' · '+(e.role==="USER"?"用户":"助手")+' · 优先级'+e.priority+'</span></div><button class="del-btn" data-del="'+i+'">删</button></div>'; }).join("");
+    $("packList").querySelectorAll("[data-del]").forEach(function(b){ b.onclick=function(){ bundleEntries.splice(parseInt(b.getAttribute("data-del"),10),1); renPack(); }; });
+  }
+  $("addEntryBtn").onclick=function(){ if(!checkArmorLock())return; var e=buildEntry(); if(!e)return; bundleEntries.push(e); renPack(); $("entryName").value=""; $("entryContent").value=""; $("pKw").value=""; $("packDiag").classList.remove("show"); toast("➕ 已装入打包袋（共 "+bundleEntries.length+" 条）"); };
+  $("dlDirectBtn").onclick=function(){ if(!checkArmorLock())return; var e=buildEntry(); if(!e)return; triggerDl([e],$("bookName").value.trim()||e.name); };
+  $("dlBundleBtn").onclick=function(){ if(!checkArmorLock()||!bundleEntries.length)return; triggerDl(bundleEntries,$("bookName").value.trim()||("合并世界书("+bundleEntries.length+"条)")); };
+  $("clearPackBtn").onclick=function(){ bundleEntries=[]; renPack(); toast("已清空打包袋"); };
+  $("copyRawJsonBtn").onclick=function(){ if(!checkArmorLock())return; var ents=bundleEntries.length?bundleEntries:(buildEntry()?[buildEntry()]:null); if(!ents)return; copyText(makeJson(ents,$("bookName").value.trim()||ents[0].name), "📋 标准 JSON 已复制（请仅自用勿二传）！"); };
+
+  // 3. 深度动画 & 5位置图解
+  var MOCK=[{w:"u",t:"（6条前）你：今天下午我们去哪逛呀？"},{w:"a",t:"（5条前）他：看你心情，想去海边还是市中心？"},{w:"u",t:"（4条前）你：先去吃甜品，再去海边吹风吧！"},{w:"a",t:"（3条前）他：好，我拿上外套和车钥匙。"},{w:"u",t:"（2条前）你：快点啦，外面起风了。"},{w:"a",t:"（1条前）他：来了，把围巾先系好。"},{w:"u",t:"（最新发出的话）你：我们走吧！"}];
+  var DD={0:"🔥 深度 0（等价对话底部）：贴在 AI 开口前一毫秒！只放 400 字以内的极短破限或思考框，千万别塞长文！",1:"⚡ 深度 1（强效核心位）：压在你最新一句话上面一格！防空回抗截断、全局美化、小眼睛终端、防抢话、亲密感官放这里最稳！",2:"✍️ 深度 2（文风与关系黄金位）：隔开 2 条消息，不僵硬也不忘！电影感文风、台词规矩、回避型/老公王放这里最舒服！",3:"🎬 深度 3（柔和引导位）：适合放阶段氛围与轻度剧情提示。",4:"📓 深度 4（长期记忆黄金位）：浮在近期聊天头顶，放「剧情总结 / 大事记」防失忆绝配！",5:"📓 深度 5（中远记忆位）：适合放较长的前情提要。",6:"🌍 深度 6（偏上背景位）：距离最新对话较远，影响力温和。"};
+  function renD(d){ $("dPillTxt").textContent="注入深度："+d; var ins=Math.max(0,MOCK.length-d), h=""; for(var i=0;i<=MOCK.length;i++){ if(i===ins) h+='<div class="c-wb">⭐ 你的世界书正插在这里！（注入深度 '+d+'）⭐</div>'; if(i<MOCK.length) h+='<div class="c-msg '+(MOCK[i].w==="u"?"c-u":"c-a")+'">'+MOCK[i].t+'</div>'; } h+='<div style="text-align:center;font-size:10.4px;color:#059669;font-weight:800;margin-top:3px;">👇 AI 马上从这里开始写下一句回复 👇</div>'; $("chatSim").innerHTML=h; $("depthExplain").textContent=DD[d]; }
+  renD(1); $("depthSlider").oninput=function(){ renD(parseInt(this.value,10)); };
+  $("posList").innerHTML=POSITIONS.map(function(p){return '<div class="pos-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:12.2px;">'+p.name+'</b><span class="pos-tag '+p.cls+'">'+p.tag+'</span></div><div style="font-size:11px;color:#475569;white-space:pre-line;line-height:1.6;">'+p.desc+'</div></div>';}).join("");
+
+  // 4. 18类大全
+  var curF="all";
+  function renCats(){
+    var q=$("catSearch").value.trim().toLowerCase();
+    var list=DB.filter(function(d){ if(curF!=="all"&&d.g!==curF)return false; if(!q)return true; return (d.name+d.why+d.pos+d.kw).toLowerCase().indexOf(q)!==-1; });
+    $("catList").innerHTML=list.length?list.map(function(d){
+      return '<div class="cat-item"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b style="font-size:12.1px;color:#1e293b;">'+d.ico+' '+d.name+'</b><button class="pill" style="padding:2.5px 8px;font-size:10px;background:#eef2ff;color:#3730a3;border-color:#c7d2fe;" data-jp="'+d.id+'">去照抄 ›</button></div>' +
+        '<div class="c-grid"><div class="cg-cell"><span>常驻激活</span><b style="color:'+(d.constOn?"#3f4978":"#059669")+';">'+(d.constOn?"🔵 打开":"🟢 关闭")+'</b></div><div class="cg-cell"><span>注入位置</span><b>'+d.pos+(d.pos==="指定深度"?(" · "+d.depth):"")+'</b></div><div class="cg-cell"><span>角色 / 优先级</span><b>'+(d.pos==="系统提示后"?"默认":d.role)+' · '+d.prio+'</b></div></div>' +
+        '<div class="c-note">'+d.why+'</div></div>';
+    }).join(""):'<div style="text-align:center;padding:20px;color:var(--mu);">没搜到匹配分类，试试搜「防空回」「美化」「文风」「衣柜」「涩涩」「记忆」～</div>';
+    $("catList").querySelectorAll("[data-jp]").forEach(function(b){ b.onclick=function(){ var it=DB.filter(function(x){return x.id===b.getAttribute("data-jp");})[0]; applyMock(it,"",true); goTab("copy"); window.scrollTo({top:0,behavior:"smooth"}); toast("已摆好照抄卡！"); }; });
+  }
+  renCats(); $("catSearch").oninput=renCats;
+  $("catFilters").querySelectorAll("[data-cf]").forEach(function(b){ b.onclick=function(){ $("catFilters").querySelectorAll("[data-cf]").forEach(function(x){x.classList.remove("on");}); b.classList.add("on"); curF=b.getAttribute("data-cf"); renCats(); }; });
+})();
+</script>
+</body>
+</html>
